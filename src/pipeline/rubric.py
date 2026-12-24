@@ -33,7 +33,7 @@ RECOMMENDATIONS = {
 
 RUBRIC_PROMPT = (
     "You are a contract risk analyst. Score the contract on each criterion below.\n"
-    "Scoring: 0 = not present, 1 = present but mild, 2 = present and significant.\n"
+    "Scoring: 0 = not present or only minor, 1 = clearly present and a real concern.\n"
     "Judge ONLY from the contract text provided. For each criterion with a score above 0, "
     "give the clause number that supports it. Only use clause numbers that appear in the text.\n\n"
     "Respond with JSON only, no other text, in exactly this shape:\n"
@@ -110,8 +110,7 @@ def score_contract_rubric(contract_name):
             score = int(item.get("score", 0))
         except (TypeError, ValueError):
             score = 0
-        if score not in (0, 1, 2):
-            score = 0
+        score = 1 if score >= 1 else 0
 
         # Keep only clause numbers that really exist in this contract
         clause = None
@@ -124,11 +123,11 @@ def score_contract_rubric(contract_name):
 
         if score >= 1:
             where = f"Clause {clause}" if clause else "Clause not identified"
-            severity = "significant" if score == 2 else "mild"
+            severity = "flagged"
             red_flags.append(f"{where} ({severity}): {desc}. {item.get('reason', '')}".strip())
             recommendations.append(RECOMMENDATIONS[key])
 
-    max_total = 2 * len(CRITERIA)
+    max_total = 1 * len(CRITERIA)
     risk_score = 1 + round(total / max_total * 9)
 
     return {
