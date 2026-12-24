@@ -30,6 +30,8 @@ RISK SCORE SCALE:
 7-8  = High risk. Significant red flags. Seek legal advice.
 9-10 = Very high risk. Extremely one-sided. Do not sign without lawyer.
 
+Only cite clause numbers that appear in the contract text provided. Never invent clause numbers.
+
 You MUST respond in this exact format:
 RISK_SCORE: [number 1-10]
 RISK_LEVEL: [Very Low/Low/Medium/High/Very High]
@@ -74,9 +76,15 @@ def score_contract_risk(contract_name: str) -> Dict:
         }
 
     # Build full contract context from all clauses
+    # Sort by the real clause number and label with it,
+    # instead of using the list position
+    pairs = sorted(
+        zip(all_items["metadatas"], all_items["documents"]),
+        key=lambda pair: int(pair[0]["clause_number"])
+    )
     contract_text = ""
-    for i, doc in enumerate(all_items["documents"]):
-        contract_text += f"\nClause {i+1}:\n{doc}\n"
+    for meta, doc in pairs:
+        contract_text += f"\nClause {meta['clause_number']}:\n{doc}\n"
 
     # -------------------------------------------------------
     # ASK GROQ TO SCORE THE RISK
@@ -92,7 +100,8 @@ Remember to follow the exact response format specified.
     print("Analyzing contract risk with Groq...")
     raw_response = get_llm_response(
         system_prompt=RISK_SCORING_PROMPT,
-        user_message=user_message
+        user_message=user_message,
+        temperature=0.0
     )
 
     # Parse the structured response
