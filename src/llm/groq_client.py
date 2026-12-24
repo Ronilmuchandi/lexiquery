@@ -11,7 +11,9 @@
 
 import os
 from groq import Groq
+import time
 from dotenv import load_dotenv
+from src.utils.call_logger import log_call
 from src.utils.rate_limiter import groq_rate_limiter
 
 # Load environment variables from .env file
@@ -44,6 +46,7 @@ def get_llm_response(system_prompt: str, user_message: str, temperature: float =
         # This ensures we never exceed 30 calls per minute
         groq_rate_limiter.wait_if_needed()
 
+        _t0 = time.perf_counter()
         response = client.chat.completions.create(
             model=MODEL,
             messages=[
@@ -55,6 +58,7 @@ def get_llm_response(system_prompt: str, user_message: str, temperature: float =
                         temperature=temperature,
             max_tokens=2048
         )
+        log_call(MODEL, response, time.perf_counter() - _t0)
         return response.choices[0].message.content
 
     except Exception as e:
