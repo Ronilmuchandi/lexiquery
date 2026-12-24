@@ -41,7 +41,7 @@ RECOMMENDATIONS: [bullet point list of what to do]
 """
 
 
-def score_contract_risk(contract_name: str) -> Dict:
+def score_contract_risk_holistic(contract_name: str) -> Dict:
     """
     WHAT THIS DOES:
     Analyzes all clauses of a contract and generates
@@ -243,3 +243,9 @@ def compare_contracts(contract_names: List[str]) -> Dict:
         "individual_scores": scores,
         "comparison_analysis": comparison
     }
+
+def score_contract_risk(contract_name: str) -> Dict:
+    """Rubric-based risk score (repeatable). The older single-prompt
+    scorer is kept above as score_contract_risk_holistic for comparison."""
+    from src.pipeline.rubric import score_contract_rubric
+    return score_contract_rubric(contract_name)
