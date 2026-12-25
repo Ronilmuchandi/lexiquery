@@ -27,7 +27,7 @@ client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 MODEL = "openai/gpt-oss-120b"
 
 
-def get_llm_response(system_prompt: str, user_message: str, temperature: float = 0.1) -> str:
+def get_llm_response(system_prompt: str, user_message: str, temperature: float = 0.1, max_tokens: int = 2048) -> str:
     """
     WHAT THIS DOES:
     Sends a message to Groq LLM and gets a response.
@@ -56,7 +56,7 @@ def get_llm_response(system_prompt: str, user_message: str, temperature: float =
             # Low temperature = more precise, consistent answers
             # Important for legal accuracy
                         temperature=temperature,
-            max_tokens=2048
+            max_tokens=max_tokens
         )
         log_call(MODEL, response, time.perf_counter() - _t0)
         return response.choices[0].message.content

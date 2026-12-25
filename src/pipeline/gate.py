@@ -1,17 +1,8 @@
 # Quality gate: answer -> judge -> regenerate once if unfaithful -> flag if still bad.
+# A judge failure is reported as "could not verify", never as a bad answer.
 from src.pipeline.analyzer import answer_legal_question, LEGAL_SYSTEM_PROMPT
 from src.llm.groq_client import get_llm_response
 from src.utils.faithfulness_claims import score_faithfulness_claims
-
-
-def score_faithfulness(question, answer, clauses):
-    # claim-level judge; one retry if it returns unusable output
-    result = score_faithfulness_claims(question, answer, clauses)
-    if result["score"] is None:
-        result = score_faithfulness_claims(question, answer, clauses)
-    if result["score"] is None:
-        result["score"] = 0.0
-    return result
 
 STRICT_SUFFIX = (
     "\n\nSTRICT MODE: Use ONLY facts stated in the clauses provided. "
@@ -22,13 +13,26 @@ STRICT_SUFFIX = (
 )
 
 
+def _judge(question, answer, clauses):
+    """Run the claim judge; retry once if it returns unusable output."""
+    result = score_faithfulness_claims(question, answer, clauses)
+    if result["score"] is None:
+        result = score_faithfulness_claims(question, answer, clauses)
+    return result
+
+
 def answer_with_gate(question, contract_name=None, threshold=0.7):
     result = answer_legal_question(question, contract_name)
     clauses = result.get("relevant_clauses", [])
+    base = {**result, "scores": [], "regenerated": False,
+            "judge_failed": False, "low_confidence": False}
     if not clauses:
-        return {**result, "scores": [], "regenerated": False, "low_confidence": True}
+        return {**base, "low_confidence": True}
 
-    first = score_faithfulness(question, result["answer"], clauses)
+    first = _judge(question, result["answer"], clauses)
+    if first["score"] is None:
+        return {**base, "faithfulness": first, "judge_failed": True}
+
     scores = [first["score"]]
     answer, final = result["answer"], first
     regenerated = False
@@ -43,14 +47,16 @@ def answer_with_gate(question, contract_name=None, threshold=0.7):
             system_prompt=LEGAL_SYSTEM_PROMPT + STRICT_SUFFIX,
             user_message=f"Clauses:\n{context}\nQuestion: {question}",
             temperature=0.0,
+            max_tokens=4096,
         )
-        second = score_faithfulness(question, retry, clauses)
-        scores.append(second["score"])
-        if second["score"] >= first["score"]:
-            answer, final = retry, second
+        second = _judge(question, retry, clauses)
+        if second["score"] is not None:
+            scores.append(second["score"])
+            if second["score"] >= first["score"]:
+                answer, final = retry, second
 
     return {
-        **result,
+        **base,
         "answer": answer,
         "faithfulness": final,
         "scores": scores,

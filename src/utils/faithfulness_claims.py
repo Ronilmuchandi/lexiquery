@@ -33,6 +33,7 @@ def score_faithfulness_claims(question, answer, retrieved_clauses):
         system_prompt=CLAIMS_PROMPT,
         user_message=f"CLAUSES:\n{context}\nANSWER TO CHECK:\n{answer}",
         temperature=0.0,
+        max_tokens=6000,
     )
     try:
         claims = _extract_json(raw)["claims"]
