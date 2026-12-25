@@ -87,7 +87,8 @@ Score the faithfulness of this answer based on the clauses provided.
     # Get faithfulness score from LLM
     raw_response = get_llm_response(
         system_prompt=FAITHFULNESS_PROMPT,
-        user_message=user_message
+        user_message=user_message,
+        temperature=0.0
     )
 
     # Parse the response
