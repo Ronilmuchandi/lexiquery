@@ -1,7 +1,17 @@
 # Quality gate: answer -> judge -> regenerate once if unfaithful -> flag if still bad.
 from src.pipeline.analyzer import answer_legal_question, LEGAL_SYSTEM_PROMPT
 from src.llm.groq_client import get_llm_response
-from src.utils.faithfulness import score_faithfulness
+from src.utils.faithfulness_claims import score_faithfulness_claims
+
+
+def score_faithfulness(question, answer, clauses):
+    # claim-level judge; one retry if it returns unusable output
+    result = score_faithfulness_claims(question, answer, clauses)
+    if result["score"] is None:
+        result = score_faithfulness_claims(question, answer, clauses)
+    if result["score"] is None:
+        result["score"] = 0.0
+    return result
 
 STRICT_SUFFIX = (
     "\n\nSTRICT MODE: Use ONLY facts stated in the clauses provided. "
