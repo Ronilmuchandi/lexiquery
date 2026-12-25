@@ -27,7 +27,7 @@ import tempfile
 from src.pipeline.indexer import process_and_index_contract, get_indexed_contracts
 from src.pipeline.analyzer import answer_legal_question, flag_risky_clauses
 from src.pipeline.comparator import score_contract_risk, compare_contracts
-from src.utils.faithfulness import score_faithfulness
+from src.pipeline.gate import answer_with_gate
 from src.utils.export import generate_text_report
 from dotenv import load_dotenv
 load_dotenv()
@@ -475,7 +475,7 @@ elif page == "📄 Analyze Contract":
                         None if selected_contract == "All contracts"
                         else selected_contract
                     )
-                    result = answer_legal_question(question, contract_filter)
+                    result = answer_with_gate(question, contract_filter)
 
                 # Display answer
                 st.subheader("📋 Answer")
@@ -484,14 +484,16 @@ elif page == "📄 Analyze Contract":
                     unsafe_allow_html=True
                 )
 
-                # Faithfulness score
-                with st.spinner("Checking answer faithfulness..."):
-                    faithfulness = score_faithfulness(
-                        question=question,
-                        answer=result["answer"],
-                        retrieved_clauses=result["relevant_clauses"]
-                    )
-                display_faithfulness(faithfulness)
+                # Quality gate result
+                faith = result.get("faithfulness")
+                if result.get("judge_failed"):
+                    st.warning("⚠️ Could not verify this answer automatically. Check it against the cited clauses.")
+                elif faith:
+                    display_faithfulness(faith)
+                    if result.get("regenerated"):
+                        st.caption("🔁 The first draft scored below the threshold, so the answer was regenerated in strict mode.")
+                    if result.get("low_confidence"):
+                        st.warning("⚠️ Low confidence: parts of this answer may not be supported by the contract. Verify against the cited clauses.")
 
                 # Sources
                 st.subheader("📎 Sources Used")
