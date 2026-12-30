@@ -21,6 +21,9 @@ from typing import List, Dict, Optional
 import re
 
 
+STOPWORDS = set("a an the of to in on for and or is are be i my me we our you your it its this that these those what which who how can do does if by with as at from any all will shall".split())
+
+
 def tokenize(text: str) -> List[str]:
     """
     WHAT THIS DOES:
@@ -29,7 +32,7 @@ def tokenize(text: str) -> List[str]:
     """
     text = text.lower()
     tokens = re.findall(r'\b[\w-]+\b', text)
-    return tokens
+    return [t for t in tokens if t not in STOPWORDS]
 
 
 def make_unique_key(clause: Dict) -> str:
