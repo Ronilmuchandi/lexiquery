@@ -52,7 +52,7 @@ def chunk_by_clauses(text: str, contract_name: str) -> List[Dict]:
     # "1."  "1.1"  "Section 1"  "Article 1"  "CLAUSE 1"
     # (?=...) means "split AT this point but keep the marker"
     # -------------------------------------------------------
-    clause_pattern = r'(?=(?:\d+\.\d*|\bSection\s+\d+|\bArticle\s+\d+|\bCLAUSE\s+\d+)[\s\.])'
+    clause_pattern = r'(?<![\d.])(?=(?:\d+\.\d*|\bSection\s+\d+|\bArticle\s+\d+|\bCLAUSE\s+\d+)[\s\.])'
     
     # Split the full text wherever a clause marker appears
     sections = re.split(clause_pattern, text, flags=re.IGNORECASE)
