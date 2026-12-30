@@ -18,7 +18,19 @@
 from src.llm.groq_client import get_llm_response
 
 # Our hybrid retrieval function (BM25 + Vector search)
-from src.rag.hybrid_retriever import hybrid_retrieve as retrieve_relevant_clauses
+import os
+from src.rag.retriever import retrieve_relevant_clauses as _vector_retrieve
+from src.rag.hybrid_retriever import hybrid_retrieve as _hybrid_retrieve
+
+# Chosen from scripts/run_eval.py: vector led hybrid on the eval set.
+# Switch with the RETRIEVAL_MODE environment variable ("vector" or "hybrid").
+RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")
+
+
+def retrieve_relevant_clauses(question, contract_name=None, n_results=4):
+    if RETRIEVAL_MODE == "hybrid":
+        return _hybrid_retrieve(question=question, contract_name=contract_name, n_results=n_results)
+    return _vector_retrieve(question=question, contract_name=contract_name, n_results=n_results)
 
 # Centralized error handlers
 from src.handlers.error_handler import handle_llm_error, handle_retrieval_error
