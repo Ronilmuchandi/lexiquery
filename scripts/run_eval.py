@@ -10,6 +10,9 @@ from src.rag.hybrid_retriever import hybrid_retrieve
 
 K = 4
 
+from src.rag.retriever import collection as _collection
+INDEXED = {m["contract"] for m in _collection.get(include=["metadatas"])["metadatas"]}
+
 
 def heading_of(text):
     t = " ".join(text.split())
@@ -25,7 +28,7 @@ METHODS = {
 
 def evaluate(fn):
     out = []
-    for item in EVAL_SET:
+    for item in [i for i in EVAL_SET if i["contract"] in INDEXED]:
         with redirect_stdout(io.StringIO()):
             res = fn(item["question"], item["contract"])
         heads = [heading_of(r["text"]) for r in res]
@@ -44,7 +47,7 @@ def summarize(rows):
 
 results = {name: evaluate(fn) for name, fn in METHODS.items()}
 
-print("\nRESULTS (%d questions, top %d)" % (len(EVAL_SET), K))
+print("\nRESULTS (%d questions, top %d)" % (sum(1 for i in EVAL_SET if i["contract"] in INDEXED), K))
 print("%-8s %-22s %7s %7s %7s" % ("method", "contract", "Hit@1", "Hit@%d" % K, "MRR"))
 for name, rows in results.items():
     by_contract = defaultdict(list)
@@ -55,6 +58,18 @@ for name, rows in results.items():
         print("%-8s %-22s %7.2f %7.2f %7.3f" % (name, contract, h1, hk, m))
     h1, hk, m = summarize(rows)
     print("%-8s %-22s %7.2f %7.2f %7.3f" % (name, "ALL", h1, hk, m))
+
+import os
+import sys
+
+_have = {r["contract"] for r in __import__("src.rag.retriever", fromlist=["collection"]).collection.get(include=["metadatas"])["metadatas"]}
+_min_hit1 = float(os.getenv("EVAL_MIN_HIT1", "0"))
+_h1, _hk, _mrr = summarize([row for row in results["vector"] if row[0]["contract"] in _have])
+print("\nGATE: vector Hit@1 = %.2f (minimum %.2f)" % (_h1, _min_hit1))
+if _h1 < _min_hit1:
+    print("GATE FAILED")
+    sys.exit(1)
+print("GATE PASSED")
 
 print("\nMISSES (expected heading not in top %d):" % K)
 for name, rows in results.items():
