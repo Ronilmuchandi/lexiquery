@@ -34,6 +34,13 @@ EVAL_SET = [
     {"contract": "test_harsh_freelance", "question": "How much am I responsible for if something goes wrong?", "heading": "Liability"},
     {"contract": "test_harsh_freelance", "question": "What happens if I miss a deadline?", "heading": "Penalties"},
     {"contract": "test_harsh_freelance", "question": "Can the company change the terms later?", "heading": "Changes"},
+    # real_lease1 (real public template; PDF not committed, see README)
+    {"contract": "real_lease1", "question": "How much is the monthly rent and when is it due?", "heading": "RENT"},
+    {"contract": "real_lease1", "question": "Is a late fee charged if rent is paid late?", "heading": "LATE FEE"},
+    {"contract": "real_lease1", "question": "Can I keep a pet in the apartment?", "heading": "PETS"},
+    {"contract": "real_lease1", "question": "Am I allowed to sublet the apartment?", "heading": "SUBLETTING"},
+    {"contract": "real_lease1", "question": "Is smoking allowed inside?", "heading": "SMOKING POLICY"},
+    {"contract": "real_lease1", "question": "What happens if I fail to pay rent on time?", "heading": "DEFAULT"},
 ]
 
 # Questions these contracts do NOT answer (for later "not covered" tests)
