@@ -356,21 +356,21 @@ if page == "🏠 Home":
     with col1:
         st.markdown("""
         <div style='background:rgba(255,255,255,0.08);padding:1rem;border-radius:8px;margin-bottom:8px;'>
-        <strong style='color:#c9a84c;'>🔍 Hybrid Search</strong>
-        <p style='color:white;font-size:13px;margin-top:4px;'>BM25 + Vector search with Reciprocal Rank Fusion for superior retrieval accuracy</p>
+        <strong style='color:#c9a84c;'>🔍 Retrieval, Measured</strong>
+        <p style='color:white;font-size:13px;margin-top:4px;'>Vector search by default, hybrid (BM25 + vector) as an option, chosen from a 35-question eval</p>
         </div>
         """, unsafe_allow_html=True)
         st.markdown("""
         <div style='background:rgba(255,255,255,0.08);padding:1rem;border-radius:8px;'>
         <strong style='color:#c9a84c;'>📊 RAG Evaluation</strong>
-        <p style='color:white;font-size:13px;margin-top:4px;'>Hit Rate: 100% | MRR: 0.875 on 10-question test dataset</p>
+        <p style='color:white;font-size:13px;margin-top:4px;'>Vector Hit@1 0.89, MRR 0.94 on 35 self-written questions, 4 contracts</p>
         </div>
         """, unsafe_allow_html=True)
     with col2:
         st.markdown("""
         <div style='background:rgba(255,255,255,0.08);padding:1rem;border-radius:8px;margin-bottom:8px;'>
         <strong style='color:#c9a84c;'>🛡️ Faithfulness Scoring</strong>
-        <p style='color:white;font-size:13px;margin-top:4px;'>0.9/1.0 anti-hallucination layer — every answer is verified against source clauses</p>
+        <p style='color:white;font-size:13px;margin-top:4px;'>Claim-by-claim check of every answer against the retrieved clauses; low-confidence answers are flagged</p>
         </div>
         """, unsafe_allow_html=True)
         st.markdown("""
